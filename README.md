@@ -19,7 +19,7 @@ Toutes les versions sont détaillées dans le [changelog](CHANGELOG.md).
 
 ## Signaler un bug ou proposer une idée
 
-[Ouvrez une issue](https://github.com/thedarkonekiller/matterworks-docs/issues/new/choose) et choisissez le formulaire adapté. Pour un crash, joignez le rapport de crash ou le fichier `latest.log`.
+[Ouvrez une issue](https://github.com/thedarkonekiller/MatterWorks/issues/new/choose) et choisissez le formulaire adapté. Pour un crash, joignez le rapport de crash ou le fichier `latest.log`.
 
 ## Licence
 

@@ -1,0 +1,22 @@
+name: Suggestion / Feature request
+description: Proposer une idée / Suggest an idea
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: mod
+    attributes:
+      label: Mod
+      multiple: true
+      options: [Core, Orbital, Gastronomy, Terrarium]
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Votre idée / Your idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Qu'est-ce que cela apporterait ? / Why would it help?

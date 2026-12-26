@@ -1,0 +1,52 @@
+name: Bug / Bug report
+description: Signaler un bug ou un crash / Report a bug or a crash
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: mod
+    attributes:
+      label: Mod
+      multiple: true
+      options: [Core, Orbital, Gastronomy, Terrarium]
+    validations:
+      required: true
+  - type: dropdown
+    id: minecraft
+    attributes:
+      label: Version de Minecraft / Minecraft version
+      options: ["1.21.1", "26.1.2", "26.2"]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions des mods MatterWorks et de NeoForge / MatterWorks and NeoForge versions
+      placeholder: "Core 0.3.0, Orbital 0.3.3, NeoForge 21.1.268"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Que se passe-t-il ? / What happens?
+      description: Décrivez aussi ce que vous attendiez. / Also describe what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire / Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Rapport de crash ou latest.log / Crash report or latest.log
+      description: Glissez le fichier ici ou collez un lien. / Drop the file here or paste a link.
+  - type: textarea
+    id: other
+    attributes:
+      label: Autres mods ou modpack / Other mods or modpack

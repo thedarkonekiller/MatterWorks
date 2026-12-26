@@ -192,5 +192,3 @@ Toutes les modifications notables de **MatterWorks** sont documentées dans ce f
   - `Gastronomy-1.21.1`, `Gastronomy-26.1.2`, `Gastronomy-26.2` (`matterworks_gastronomy`).
   - `Terrarium-1.21.1`, `Terrarium-26.1.2`, `Terrarium-26.2` (`matterworks_terrarium`).
 - Configuration des dépendances locales (`mavenLocal()` + `flatDir` vers `../Core-<version>/build/libs`) et des blocs de dépendances optionnelles commentées (`jei`, `emi`, `guideme`, `kubejs`, `ae2`, `refinedstorage`, `curios`).
-
-<!-- test de synchronisation -->

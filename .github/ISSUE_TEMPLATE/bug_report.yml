@@ -7,7 +7,7 @@ body:
     attributes:
       label: Mod
       multiple: true
-      options: [Core, Orbital, Gastronomy, Terrarium]
+      options: ["MatterWorks Core", "MatterWorks Orbital", "MatterWorks Gastronomy", "MatterWorks Terrarium"]
     validations:
       required: true
   - type: dropdown
@@ -20,8 +20,8 @@ body:
   - type: input
     id: versions
     attributes:
-      label: Versions des mods MatterWorks et de NeoForge / MatterWorks and NeoForge versions
-      placeholder: "Core 0.3.0, Orbital 0.3.3, NeoForge 21.1.268"
+      label: Versions du mod et du loader / Mod and loader versions
+      placeholder: "0.1.0, NeoForge 26.2.0.95"
     validations:
       required: true
   - type: textarea

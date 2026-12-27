@@ -7,7 +7,7 @@ body:
     attributes:
       label: Mod
       multiple: true
-      options: [Core, Orbital, Gastronomy, Terrarium]
+      options: ["MatterWorks Core", "MatterWorks Orbital", "MatterWorks Gastronomy", "MatterWorks Terrarium"]
     validations:
       required: true
   - type: textarea

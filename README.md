@@ -21,6 +21,8 @@ Toutes les versions sont détaillées dans le [changelog](CHANGELOG.md).
 
 [Ouvrez une issue](https://github.com/thedarkonekiller/MatterWorks/issues/new/choose) et choisissez le formulaire adapté. Pour un crash, joignez le rapport de crash ou le fichier `latest.log`.
 
+Une question ? Posez-la sur [Discord](https://thedok-projects.com/discord), en français ou en anglais. *Questions? Ask on [Discord](https://thedok-projects.com/discord), in French or English.*
+
 ## Licence
 
 Tous droits réservés (*All Rights Reserved*). Le code source n'est pas public.

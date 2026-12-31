@@ -22,6 +22,7 @@ What changes in **MatterWorks** for players and modpack creators, version by ver
 - **Lost contents, Minecraft `1.21.1`:** pouring a tank taken from a stack no longer erases the rest of the stack.
 - **Duplication:** capturing a ridden creature no longer duplicates its rider and equipment. In `26.1.2` and `26.2`, the screen no longer duplicates submitted blocks or the creature of a Bio-Capsule.
 - An enclosed Warden no longer digs into the ground. It used to disappear within seconds.
+- The controller no longer turns darker once the terrarium is assembled: it gets the same light as the blocks around it.
 - **Minecraft 26.x:** the miniature Ender Dragon and Wither use the game's real model, with its animations. They used to be plain colored boxes.
 - **Minecraft `1.21.1`:** the miniature Ender Dragon flaps its wings.
 - **Minecraft `26.1.2` and `26.2`:** the biome's light effects show their proper colors. They used to be magenta and black.

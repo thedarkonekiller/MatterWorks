@@ -22,6 +22,7 @@ Ce qui change dans **MatterWorks** pour les joueurs et les créateurs de modpack
 - **Contenu perdu, Minecraft `1.21.1` :** verser un réservoir pris dans une pile n'efface plus le reste de la pile.
 - **Duplications :** capturer une créature montée ne duplique plus son cavalier ni son équipement. En `26.1.2` et `26.2`, l'écran ne duplique plus les blocs soumis ni la créature d'une Bio-Capsule.
 - Un Warden enfermé ne s'enterre plus. Il disparaissait en quelques secondes.
+- Le contrôleur ne s'assombrit plus une fois le terrarium assemblé : il a la même lumière que les blocs autour de lui.
 - **Minecraft 26.x :** l'Ender Dragon et le Wither miniatures ont le vrai modèle du jeu, avec ses animations. C'étaient de simples boîtes colorées.
 - **Minecraft `1.21.1` :** l'Ender Dragon miniature bat des ailes.
 - **Minecraft `26.1.2` et `26.2` :** les effets lumineux du biome ont leurs vraies couleurs. Ils étaient en magenta et noir.

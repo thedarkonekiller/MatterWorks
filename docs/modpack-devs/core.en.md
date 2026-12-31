@@ -1,7 +1,7 @@
 # MatterWorks Core — Modpack Dev & Integration Guide
 
 **Mod ID:** `matterworks_core`  
-**Target:** NeoForge `1.21.1` (`21.1.268`), `26.1.2` (`26.1.2.130`), `26.2` (`26.2.0.95`) — Root package `com.thedarkonekiller.matterworks.core`
+**Target:** NeoForge `1.21.1` (`21.1.268`), `26.1.2` (`26.1.2.130`), `26.2` (`26.2.0.95`), `26.3` (`26.3.0.119`) — Root package `com.thedarkonekiller.matterworks.core`
 
 ---
 
@@ -11,14 +11,16 @@
 | Tag | Default values | Usage |
 | --- | --- | --- |
 | `#matterworks_core:multiblock_casings` | `matterworks_core:industrial_casing` | Valid structure blocks in patterns using `CoreTags.Blocks.MULTIBLOCK_CASINGS` (also accepted for assisted placement and shown in rotation in JEI/EMI). |
-| `#matterworks_core:multiblock_io_ports` | `matterworks_core:multiblock_io_port` | Multiblock I/O proxy buses. |
+| `#matterworks_core:multiblock_io_ports` | `matterworks_core:multiblock_io_port` | Declared, but not used by the current patterns. |
 
 ### Item Tags (`data/matterworks_core/tags/item/` & `data/curios/tags/item/`)
 | Tag | Default values | Usage |
 | --- | --- | --- |
-| `#matterworks_core:architect_wrenches` | `matterworks_core:architect_wrench` | Tools enabling the ghost projection and assisted placement. |
+| `#matterworks_core:architect_wrenches` | `matterworks_core:architect_wrench` | Tools recognised for already-enabled ghosts and assisted placement (turning a projection on still requires the Architect's Wrench). |
 | `#matterworks_core:holo_visors` | `matterworks_core:holo_visor` | Headgear (helmet or Curios) enabling hands-free vision. |
 | `#curios:head` | `matterworks_core:holo_visor` | Automatic compatibility with the Curios Head slot. |
+
+`data/matterworks_core/curios/entities/holo_visor.json` gives the Curios `head` slot to players. To remove it, override this file in a datapack with `"slots": []`.
 
 ---
 
@@ -31,7 +33,7 @@ The native recipes are located in `data/matterworks_core/recipe/`:
 - `multiblock_io_port.json`
 - `calibration_controller.json`
 
-Example Datapack override (`data/matterworks_core/recipe/industrial_casing.json`):
+Example Datapack override in the 1.21.1 format (`data/matterworks_core/recipe/industrial_casing.json`). On 26.x, an ingredient is written `"#c:ingots/steel"` or `"minecraft:polished_deepslate"`, without a `tag` / `item` object:
 ```json
 {
   "type": "minecraft:crafting_shaped",
@@ -52,7 +54,7 @@ Example Datapack override (`data/matterworks_core/recipe/industrial_casing.json`
 ## 3. KubeJS Integration (`IKubeJsCompat`)
 
 When **KubeJS** is loaded, `CompatManager` enables `KubeJsCompatModule` (`@OptionalCompat(modId = "kubejs")`).  
-Modpack creators can register or override a multiblock pattern in `MultiblockPatternRegistry` through the `IKubeJsCompat` facade:
+Scripts can add, replace or remove an entry in `MultiblockPatternRegistry` (the list shown by JEI and EMI) through the `IKubeJsCompat` facade. This does not change the structure required by existing machines and does not create a new machine:
 
 ```js
 // Conceptual example in server_scripts/matterworks_patterns.js
@@ -83,8 +85,8 @@ CompatManager.getModule('kubejs', IKubeJsCompat).ifPresent(kube => {
 ## 4. Java API for Satellite Modules & Addons
 
 ### Defining a Multiblock
-- Build a `MultiblockPattern` with `MultiblockPattern.builder(ResourceLocation)` (ASCII layers with increasing Y, `BlockMatcher.ofBlock(...)` / `ofTag(...)`, `.ioPort(char)`, `.formedModel(ResourceLocation)`).
-- Register it with `MultiblockPatternRegistry.register(pattern)`: it then appears automatically in **JEI**, **EMI (3D tab)** and **GuideME**.
+- Build a `MultiblockPattern` with `MultiblockPattern.builder(id)` (ASCII layers with increasing Y, `BlockMatcher.ofBlock(...)` / `ofTag(...)`, `.ioPort(char)`, `.formedModel(id)`). The identifier is a `ResourceLocation` on 1.21.1, an `Identifier` on 26.x.
+- Register it with `MultiblockPatternRegistry.register(pattern)`: it then appears in **JEI** and, on 1.21.1, in **EMI**. GuideME pages are written by hand.
 - Extend `AbstractMultiblockControllerBlock` and `AbstractMultiblockControllerBE`:
   - Automatic server validation every **40 ticks** (`VALIDATION_INTERVAL_TICKS`).
   - Y rotation (`0/90/180/270°`) handled natively by `MultiblockRotation`.
@@ -96,7 +98,11 @@ CompatManager.getModule('kubejs', IKubeJsCompat).ifPresent(kube => {
   - `AntiDupeTransactionGuard.atomicItemTransfer(...)`
   - `AntiDupeTransactionGuard.atomicFluidTransfer(...)`
   - `AntiDupeTransactionGuard.atomicEnergyTransfer(...)`
-- When any member block (intercepted in `EventPriority.HIGHEST` by `MultiblockStructureTracker`) or the controller (`onRemove`) is broken, `beginDismantle()` locks the non-reentrant mutex, increments the epoch, calls `level.invalidateCapabilities(...)` (AE2/Refined Storage neighbors included), and guarantees a single drop through `DismantleToken.claimDropsOnce()`.
+  - Parameters: `IItemHandler`, `IFluidHandler`, `IEnergyStorage` from 1.21.1 to 26.2; `ResourceHandler<ItemResource>`, `ResourceHandler<FluidResource>`, `EnergyHandler` on every 26.x. NeoForge removed the former in 26.3.
+- On 26.x, for a block with a `BlockEntity`, extend `PlatformEntityBlock` (`core.platform`) instead of `BaseEntityBlock` to share the same code with 26.3, where `codec()` no longer exists.
+- When a member block or the controller is actually removed from the world (player, explosion, command), `disassembleSafely()` locks I/O with `beginDismantle()`, invalidates capabilities (AE2 / Refined Storage neighbors included) and drops the contents only once (`DismantleToken.claimDropsOnce()`, when the controller is broken). A break refused by a protection mod therefore leaves the machine untouched.
+- A member block extends `MultiblockPartBlock`, or calls `MultiblockStructureTracker.onMemberRemoved(level, pos)` when removed (`onRemove` on 1.21.1, `affectNeighborsAfterRemoval` or `preRemoveSideEffects` on 26.x). Otherwise the machine only closes at the next validation.
+- A packet that controls a machine goes through `MachineAccess.mayControl(player, pos, screenOpen)`: distance, loaded chunk, spectator mode and protected areas.
 
 ---
 
@@ -106,7 +112,7 @@ CompatManager.getModule('kubejs', IKubeJsCompat).ifPresent(kube => {
 | --- | --- | --- | --- |
 | **JEI** | `jei` | `IJeiMultiblockCompat` | `@JeiPlugin` with a 3D `multiblock_assembly` category + BOM. |
 | **EMI** | `emi` | `IEmiMultiblockCompat` | `@EmiEntrypoint` with an interactive 3D multiblock tab (rotation + Y-slice). |
-| **GuideME** | `guideme` | `IGuideMeCompat` | Export of `GuideSceneDescriptor` for in-game 3D scenes. |
+| **GuideME** | `guideme` | `IGuideMeCompat` | In-game manual; `buildSceneDescriptor` method available (not used by the suite's mods). |
 | **KubeJS** | `kubejs` | `IKubeJsCompat` | Registration/removal of patterns by scripts. |
 | **AE2** | `ae2` | `IAe2Compat` | Immediate invalidation of neighboring ME buses on dismantling. |
 | **Refined Storage** | `refinedstorage` | `IRefinedStorageCompat` | Immediate invalidation of neighboring External Storage/Importers. |

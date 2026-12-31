@@ -1,6 +1,6 @@
-# MatterWorks Terrarium — Documentation Modpack Devs (`0.3.0`)
+# MatterWorks Terrarium — Documentation Modpack Devs (`0.5.0`)
 
-Ce document détaille le système **100 % JSON + Config** des biomes du Terrarium (`1.21.1`, `26.1.2` et `26.2`), le générateur de terrain procédural (`palette` & `custom_layers`), les options `common.toml`, les commandes admin et l'API **KubeJS**.
+Ce document détaille le système **100 % JSON + Config** des biomes du Terrarium (`1.21.1`, `26.1.2`, `26.2` et `26.3`), le générateur de terrain procédural (`palette` & `custom_layers`), les options `common.toml`, les commandes admin et l'API **KubeJS**.
 
 ---
 
@@ -11,6 +11,7 @@ Les biomes simulables sont chargés selon la priorité suivante (du plus faible 
 2. **Dossier Config direct (sans Datapack !) :** `config/matterworks_terrarium/biomes/*.json`.
    - `<nom>.json` → ID `matterworks_terrarium:<nom>`
    - `<namespace>__<nom>.json` → ID `<namespace>:<nom>`
+   - Le nom du fichier n'accepte que les lettres sans accent, les chiffres, `_`, `-` et `.`. Un fichier mal nommé (`plains - Copie.json`) est ignoré, avec une erreur dans le journal. Même règle pour les hybrides.
    - Pour **désactiver un biome vanilla**, créez `config/matterworks_terrarium/biomes/<nom>.json` contenant simplement :
      ```json
      { "enabled": false }
@@ -72,14 +73,14 @@ Les biomes simulables sont chargés selon la priorité suivante (du plus faible 
 | --- | --- | --- |
 | `enabled` | `boolean` | Défaut `true`. Mettre `false` pour masquer/désactiver un biome. |
 | `biome` | `string` | ID du biome Minecraft associé (utilisé par le **Biome Scanner** pour la découverte). |
-| `dimension` | `string` | Onglet catalogue GUI : `"overworld"`, `"nether"`, `"end"` ou `"modded"`. |
+| `dimension` | `string` | Onglet du catalogue : `"overworld"`, `"nether"` ou `"end"`. Toute autre valeur (ex. `"modded"`) n'apparaît que sous **All**. |
 | `translation_key` | `string` | Clé de traduction (défaut : `biome.<ns>.<path>`, bénéficiant des traductions vanilla). |
 | `icon` | `string` | Item affiché dans le catalogue GUI (optionnel, défaut : bloc `surface`). |
 | `palette` | `object` | Blueprint procédural d'auto-construction (`subsoil`, `surface`, `fluid`, `fluid_mode`: `none`/`pool`/`river`/`submerged`, `accents`, `feature`: `none`/`tree`/`giant_mushroom`/`cactus`/`bamboo`/`pillar`/`ice_spike`/`coral`/`dripstone`/`sculk`/`chorus`/`obsidian_pillar`/`mangrove`/`azalea`, `feature_primary`, `feature_secondary`, + champ optionnel `custom_layers`). |
 | `required_blocks` | `array` | Prérequis à soumettre : `{ "block": "..." }`, `{ "tag": "..." }` ou `{ "item": "minecraft:water_bucket" }`. Si un seau est configuré, le seau vide est rendu au joueur/bus automatiquement sans duplication. |
-| `required_entities` | `array` | Peut être vide `[]` (biome sans mob requis). Accepte `entity` ou `tag`, `count` et un `scale` optionnel (`0.10..1.0`, `0` = calcul dynamique auto). |
+| `required_entities` | `array` | Peut être vide `[]` (biome sans mob requis). Toutes les lignes sont exigées. Pour accepter une créature **ou** une autre, utilisez un `tag` (exemple fourni : `matterworks_terrarium:soul_sand_valley_mobs`, Ghast ou Wither). Son nom affiché se traduit avec la clé `tag.entity_type.<namespace>.<nom>`. Accepte `entity` ou `tag`, `count` et un `scale` optionnel (`0.10..1.0`, `0` = calcul dynamique auto). |
 | `catalyst_item` | `object` | Optionnel. Item ou tag consommé par cycle (mis sous escrow atomique). |
-| `fe_per_tick`, `cycle_ticks`, `rolls`, `outputs` | — | Coût énergétique, durée de base à `5³` (`×1.0` jusqu'à `×4.0` à `13³`), tirages et table de loots pondérés. |
+| `fe_per_tick`, `cycle_ticks`, `rolls`, `outputs` | — | Coût énergétique, durée de base à `5³` (`×1.0` jusqu'à `×4.0` à `13³`), tirages et table de loots pondérés. Récolte pleine : aucune énergie consommée. |
 
 ### Surcharge exacte `palette.custom_layers` (optionnel)
 
@@ -115,6 +116,8 @@ Les biomes simulables sont chargés selon la priorité suivante (du plus faible 
 - `/matterworks_terrarium unlock <player> all`
 - `/matterworks_terrarium unlock <player> <biome_id>`
 - `/matterworks_terrarium reset_discovery <player>`
+
+En 26.x, mettez l'ID du biome entre guillemets (`"minecraft:plains"`) ; en 1.21.1, sans guillemets.
 
 ---
 
@@ -179,4 +182,4 @@ ServerEvents.loaded(() => {
 ### Garanties Sécurité & Anti-Duplication
 - Les blocs auto-construits sont protégés contre le minage et nettoyés via `Block.UPDATE_SUPPRESS_DROPS` (zéro drop généré).
 - Les blocs soumis sont enregistrés dans `SubmittedRefunds` et remboursés **1:1 exactement une fois** au reset ou au démontage (les seaux retournant un seau vide à la soumission ne sont jamais re-remboursés).
-- Tant qu'un mob ou boss diorama se trouve dans le Terrarium, `BreakEvent` / `BreakBlockEvent` (`HIGHEST`) et `handleBlockBreakLockout` empêchent tout démontage (sauf bypass admin `Sneak + Créatif`).
+- Tant qu'un mob ou un diorama de boss est dans le Terrarium, la casse par un joueur est refusée (`BreakEvent` en 1.21.1, `BreakBlockEvent` en 26.x), sauf `Sneak + Créatif`, qui détruit alors un boss stocké. Un bloc retiré autrement (commande, autre mod) défait la machine : le mob vivant redevient normal, le boss reste dans le contrôleur.

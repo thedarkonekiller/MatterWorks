@@ -1,7 +1,7 @@
 # MatterWorks Orbital — Modpack Dev & Integration Guide
 
 **Mod ID:** `matterworks_orbital`  
-**Targets:** NeoForge `1.21.1` (`21.1.268`), `26.1.2` (`26.1.2.130`), `26.2` (`26.2.0.95`) — Required dependency: `matterworks_core >= 0.1.0`
+**Targets:** NeoForge `1.21.1` (`21.1.268`), `26.1.2` (`26.1.2.130`), `26.2` (`26.2.0.95`), `26.3` (`26.3.0.119`) — Required dependency: `matterworks_core >= 0.4.0`
 
 ---
 
@@ -41,7 +41,7 @@ Any vanilla dimension (`minecraft:overworld`, `minecraft:the_nether`, `minecraft
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `display_name` | `string` | auto key | Translation key or text shown in JEI/EMI. |
-| `dimension` | `ResourceLocation` | required | Target dimension ID (vanilla or modded). |
+| `dimension` | `ResourceLocation` | `minecraft:overworld` | Target dimension ID (vanilla or modded). |
 | `min_y` | `int` | `200` | Minimum altitude of the `OrbitalBuoyBlock` (forced to `>= 200`). |
 | `energy_cost` | `int` | `50000` | Forge Energy (FE) consumed per launch. |
 | `fuel_fluid` | `string` | `#matterworks_orbital:orbital_fuels` | Fluid ID or fluid `#tag`. |
@@ -50,7 +50,8 @@ Any vanilla dimension (`minecraft:overworld`, `minecraft:the_nether`, `minecraft
 | `beam_color` | `string \| int` | `#38BDF8` | RGB color of the laser beam and of the JEI/EMI frame. |
 | `rolls` | `int` | `3` | Number of weighted rolls performed on landing. |
 | `catalyst` | `object` | optional | `{ "item": "..." }` or `{ "tag": "..." }` + `"count"`. |
-| `loot_table` | `array` | required | `{ "item", "weight", "min_count", "max_count" }` entries. |
+| `accepts_synergy_cargo` | `bool` | `false` | If `true`, food or a filled Bio-Capsule can replace the catalyst and comes back as a Space Ration or a Cosmic Bio-Capsule. Enabled for Low Orbit. On a tier with a `catalyst`, no effect on an item already used as a catalyst or as waste. A tier without a `catalyst` always accepts food or a filled Bio-Capsule. |
+| `loot_table` | `array` | `[]` | `{ "item", "weight", "min_count", "max_count" }` entries. Fill it in: with no entry the flight brings back no tier loot. |
 
 ---
 
@@ -71,6 +72,8 @@ Any vanilla dimension (`minecraft:overworld`, `minecraft:the_nether`, `minecraft
 - `cargo_hatch.json`
 - `orbital_buoy.json`
 - `orbital_capsule.json`
+- `debris_net.json`
+- `salvage_vintage_satellite.json`
 
 ---
 
@@ -109,8 +112,8 @@ OrbitalCompatManager.getModule('kubejs', OrbitalKubeJsCompat).ifPresent(orbital 
 - **JEI (`OrbitalJeiPlugin`):** dedicated category `matterworks_orbital:orbital_extraction` showing the 3D rendering of the 5×5×3 base, the `Y >= min_y` tier, the dimension, the inputs (capsule, catalyst, fluid) and the weighted drops with their percentage per roll.
 - **EMI (`OrbitalEmiPlugin`):** category `matterworks_orbital:orbital_extraction` with an interactive 3D widget (`Multiblock3DEmiWidget` — rotation + Y-slice), fluid inputs (`NeoForgeEmiStack`) and outputs with probabilities (`setChance`). The 5×5×3 base also appears automatically in the 3D tab of `matterworks_core`.
 - **GuideME (`OrbitalGuideMeCompat`):** `matterworks_orbital:orbital_guide` manual (`assets/matterworks_orbital/guides/orbital/space_tether.md`) including an interactive 3D `<GameScene>` of the base and the buoy.
-- **AE2 & Refined Storage:** `CargoHatchBE` exposes the item capabilities (insertion slots `0..1`, extraction slots `2..10`) and fluid capabilities through `AntiDupeTransactionGuard` (`IItemHandler` / `IFluidHandler` on `1.21.1`; `ResourceHandler<ItemResource>` / `ResourceHandler<FluidResource>` on `26.1.2` / `26.2`). Any forming, delivery, buoy breaking or dismantling immediately invalidates the capabilities of the hatch and its 6 neighbors (`OrbitalStorageCompat.invalidateHatchAndNeighbors`).
-- **NeoForge 26.x note (`26.1.2` / `26.2`):** JEI (`29.54.0.123` / `30.48.0.244`) is compiled as `compileOnly`; `OrbitalGuideMeCompat` uses reflection-based loading without a compile-time dependency; the EMI module is not included on 26.x as long as no EMI artifact is published for 26.1.2/26.2.
+- **AE2 & Refined Storage:** `CargoHatchBE` exposes the item capabilities (insertion slots `0..1`, extraction slots `2..10`) and fluid capabilities through `AntiDupeTransactionGuard` (`IItemHandler` / `IFluidHandler` on `1.21.1`; `ResourceHandler<ItemResource>` / `ResourceHandler<FluidResource>` on `26.1.2` / `26.2` / `26.3`). Any forming, delivery, flight abort or dismantling immediately invalidates the capabilities of the hatch and its 6 neighbors (`OrbitalStorageCompat.invalidateHatchAndNeighbors`).
+- **NeoForge 26.x note (`26.1.2` / `26.2` / `26.3`):** JEI (`29.54.0.123` / `30.48.0.244` / `31.25.0.136`) is compiled as `compileOnly`; `OrbitalGuideMeCompat` goes through Core's `IGuideMeCompat`, with no compile-time dependency on GuideME; the EMI module is not included on 26.x.
 
 ---
 

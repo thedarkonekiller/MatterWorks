@@ -1,6 +1,6 @@
 # MatterWorks
 
-Documentation, changelog et suivi des bugs de **MatterWorks**, une suite de mods multiblocs pour **NeoForge** (`1.21.1`, `26.1.2`, `26.2`).
+Documentation, changelog et suivi des bugs de **MatterWorks**, une suite de mods multiblocs pour **NeoForge** (`1.21.1`, `26.1.2`, `26.2`, `26.3`).
 
 *Public documentation, changelog and issue tracker for the MatterWorks mod suite. Issues are welcome in English or French.*
 

@@ -1,6 +1,6 @@
 # MatterWorks Gastronomy — Guide Joueur (La Centrale Digestive)
 
-**MatterWorks Gastronomy** (`matterworks_gastronomy`) — disponible en **`1.21.1`**, **`26.1.2`** et **`26.2`** — introduit **La Centrale Digestive**, un multibloc bio-industriel **3×3×3** héritant du moteur de `matterworks_core` qui digère n'importe quel aliment en **minerais cristallisés** et en fluide **Acide Gastrique (`GastricAcid`)**.
+**MatterWorks Gastronomy** (`matterworks_gastronomy`) — disponible en **`1.21.1`**, **`26.1.2`**, **`26.2`** et **`26.3`** — introduit **La Centrale Digestive**, un multibloc bio-industriel **3×3×3** héritant du moteur de `matterworks_core` qui digère n'importe quel aliment en **minerais cristallisés** et en fluide **Acide Gastrique (`GastricAcid`)**.
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Bloc | ID | Rôle |
 | --- | --- | --- |
-| **Cœur Stomacal** | `matterworks_gastronomy:stomach_core` | Contrôleur 3×3×3 (validation auto 40 ticks, animation 50 ticks, affichage statut au clic droit). |
+| **Cœur Stomacal** | `matterworks_gastronomy:stomach_core` | Contrôleur 3×3×3 (validation auto 40 ticks, animation 50 ticks, ouvre l'interface au clic droit). |
 | **Trémie Buccale** | `matterworks_gastronomy:mouth_hopper` | Bus d'entrée nourriture (clic droit, chute d'items au-dessus, hoppers, tuyaux, AE2, Refined Storage). |
 | **Tuyau Péristaltique** | `matterworks_gastronomy:peristaltic_pipe` | Conduit translucide animé qui **gonfle par onde péristaltique** et **change de couleur** selon le nutriment en transit. |
 | **Glande de Cristallisation** | `matterworks_gastronomy:crystallizer_gland` | Bus de sortie des minerais cristallisés (items) et du fluide **Acide Gastrique** (`GastricAcid`, seau / tuyaux / AE2 / RS). |
@@ -43,6 +43,8 @@ La Centrale Digestive lit directement les **Data Components natifs (`minecraft:f
 - **Nutrition** (points de faim) et **Saturation** sont lus automatiquement pour les aliments vanilla et tous les mods culinaires (**Farmer's Delight**, **Pam's HarvestCraft**, **Croptopia**, etc.) sans configuration manuelle.
 - Jetez des aliments sur la **Trémie Buccale** ou branchez un hopper / bus AE2 / Refined Storage.
 - Récupérez les minerais et l'**Acide Gastrique** (`GastricAcid`, 16 000 mB) depuis la **Glande de Cristallisation** (clic droit main vide pour les minerais, seau vide pour l'acide, ou extraction automatique par tuyaux / AE2 / RS).
+- **Videz l'acide régulièrement :** un plat ne se termine que si tout son acide tient dans la cuve. Sinon la machine s'arrête, l'écran affiche « Cuve pleine » et le plat attend. Elle repart dès qu'il y a assez de place. Rien n'est perdu.
+- **Le récipient du plat est rendu :** le bol d'un ragoût ou la bouteille du miel sort par la glande avec les minerais.
 
 ---
 
@@ -71,16 +73,18 @@ Le Cœur Stomacal mémorise les **5 derniers plats consommés** :
 
 En cas de casse d'un bloc de la structure pendant la digestion, `AntiDupeTransactionGuard` verrouille immédiatement tous les bus I/O (`MouthHopper` et `CrystallizerGland`) et invalide les caches hoppers / AE2 / Refined Storage avant tout drop.
 
+> **Attention :** casser le **Cœur Stomacal** rend tous les objets, mais **l'acide de la cuve est perdu**. Videz-la d'abord.
+
 ---
 
 ## 7. Nouveautés Gastronomy `0.3.0` : Réactions Digestives, Étoiles Michelin, Dents en Netherite & Synergie Orbital
 
 - **3 Réactions Digestives :**
-  - **Épicé / Chaud (`#matterworks_gastronomy:spicy_foods` : Poudre de Blaze, Crème de Magma, Boule de feu, piments moddés) → *Rot de Feu* :** crache un cône de flammes qui **cuit instantanément les items au sol** autour du réacteur (`RecipeType.SMELTING`) et enflamme légèrement les mobs devant.
+  - **Épicé / Chaud (`#matterworks_gastronomy:spicy_foods` : Poudre de Blaze, Crème de Magma, Boule de feu, piments moddés) → *Rot de Feu* :** crache des flammes qui **cuisent instantanément les items au sol** (`RecipeType.SMELTING`) et enflamment 3 s tout être vivant autour du réacteur, joueurs compris (accroupissez-vous pour l'éviter).
   - **Overdose de Sucre (`#matterworks_gastronomy:sugary_foods` : Gâteau, Miel, Cookie, Tarte, Sucre) → *Sugar Rush + Crash Glycémique* :** au bout de 3 doses sucrées (ou 1 Gâteau / Miel), le réacteur vibre en 3D et tourne à **×3 vitesse** pendant 20 s, puis fait un **Crash Glycémique** de 10 s (pause + ronflements `Zzz`).
-  - **Aliments Avariés (`#matterworks_gastronomy:spoiled_foods` : Poisson-globe, Chair putréfiée, Œil d'araignée, Pomme de terre empoisonnée) → *Indigestion Explosive* :** geyser vert d'acide gastrique (`+150 mB`) et régurgitation de **Pépites Mal Digérées** (`matterworks_gastronomy:undigested_nugget`, clic droit pour casser et tenter de trouver un diamant avalé par erreur !).
-- **Système d'Étoiles Michelin (1 à 3 ★) :** maintenir 3 à 5 plats variés à haute nutrition dans `DietMemory` fait apparaître une **toque de chef 3D** + **1 à 3 étoiles dorées en orbite** au-dessus du réacteur, conférant une **aura de Saturation** (et Régénération à 3 ★) aux joueurs proches, jusqu'à `+30 %` de rendement et des **Cristaux Gastronomiques** (`matterworks_gastronomy:gastronomic_crystal`).
+  - **Aliments Avariés (`#matterworks_gastronomy:spoiled_foods` : Poisson-globe, Chair putréfiée, Œil d'araignée, Œil d'araignée fermenté, Pomme de terre empoisonnée) → *Indigestion Explosive* :** geyser vert d'acide gastrique (`+150 mB`) et régurgitation de **Pépites Mal Digérées** (`matterworks_gastronomy:undigested_nugget`, clic droit pour casser et tenter de trouver un diamant avalé par erreur !).
+- **Système d'Étoiles Michelin (1 à 3 ★) :** maintenir 3 à 5 plats variés à haute nutrition dans `DietMemory` fait apparaître une **toque de chef 3D** + **1 à 3 étoiles dorées en orbite** au-dessus du réacteur, conférant une **aura de Saturation** (et Régénération à 3 ★) aux joueurs proches. Rendement +15 points à 2 ★ et +30 points à 3 ★, avec une chance de **Cristal Gastronomique** (`matterworks_gastronomy:gastronomic_crystal`, 15 % à 2 ★, 45 % à 3 ★).
 - **Upgrade « Dents en Netherite » (*Pica Industriel*) :** appliquez `matterworks_gastronomy:netherite_teeth` (clic droit sur le Cœur Stomacal ou la Trémie Buccale) pour mâcher :
-  - **Outils & armures** → recyclés en lingots/pépites (selon durabilité restante) + `200 mB` d'Acide Gastrique.
-  - **TNT** → énorme pic de `+1 000 mB` d'Acide Gastrique + **Cristaux Gastronomiques** + **Rot Cinétique** non-destructif projetant toutes les entités jusqu'à 12 blocs ! (L'upgrade est restitué atomiquement si vous cassez le Cœur Stomacal.)
+  - **Outils & armures** → recyclés en matériaux (lingots, pépites, diamants, débris de netherite, pierre taillée ou cuir, selon la pièce et sa durabilité) + `200 mB` d'Acide Gastrique. Une pièce dont le matériau n'est pas reconnu (bois, arc, canne à pêche, outil d'un autre mod au nom inconnu) ne rend que l'acide.
+  - **TNT** → `+1 000 mB` d'Acide Gastrique + 1 à 2 **Cristaux Gastronomiques** + 2 à 4 poudres à canon + un **Rot Cinétique** non destructif qui projette les êtres vivants jusqu'à 12 blocs ! (L'upgrade est restitué atomiquement si vous cassez le Cœur Stomacal.)
 - **Synergie Orbital × Gastronomy :** les **Rations Spatiales Lyophilisées** (`matterworks_orbital:space_ration`) sont **immunisées contre l'indigestion** dans `DietMemory`, comptent toujours comme plat gastronomique distinct pour les 3 ★ Michelin et offrent **×1,4 vitesse** + **+25 % rendement**.

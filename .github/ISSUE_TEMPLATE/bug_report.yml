@@ -14,7 +14,7 @@ body:
     id: minecraft
     attributes:
       label: Version de Minecraft / Minecraft version
-      options: ["1.21.1", "26.1.2", "26.2"]
+      options: ["1.21.1", "26.1.2", "26.2", "26.3"]
     validations:
       required: true
   - type: input
